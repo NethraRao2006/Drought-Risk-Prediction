@@ -1,4 +1,9 @@
+import asyncio
 import datetime
+import logging
+from contextlib import asynccontextmanager
+from typing import AsyncGenerator
+
 import joblib
 import numpy as np
 import pandas as pd
@@ -7,10 +12,44 @@ from fastapi import FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel
 
+from fetch_data import DatasetUpdateError, update_dataset
+
+logger = logging.getLogger(__name__)
+
+REFRESH_INTERVAL_SECONDS = 24 * 60 * 60
+REFRESH_RETRY_SECONDS = 60 * 60
+
+
+async def _refresh_dataset_daily() -> None:
+    while True:
+        sleep_seconds = REFRESH_INTERVAL_SECONDS
+        try:
+            refreshed_rows = await asyncio.to_thread(update_dataset)
+            logger.info("Daily dataset refresh fetched %s valid rows.", refreshed_rows)
+        except DatasetUpdateError:
+            logger.exception("Daily dataset refresh failed; it will retry in one hour.")
+            sleep_seconds = REFRESH_RETRY_SECONDS
+        await asyncio.sleep(sleep_seconds)
+
+
+@asynccontextmanager
+async def lifespan(_: FastAPI) -> AsyncGenerator[None, None]:
+    refresh_task = asyncio.create_task(_refresh_dataset_daily())
+    try:
+        yield
+    finally:
+        refresh_task.cancel()
+        try:
+            await refresh_task
+        except asyncio.CancelledError:
+            pass
+
+
 app = FastAPI(
     title="India Drought Prediction API",
     description="API for predicting multi-horizon drought risks using Random Forest models.",
-    version="2.0"
+    version="2.0",
+    lifespan=lifespan,
 )
 
 app.add_middleware(
