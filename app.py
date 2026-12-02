@@ -72,6 +72,12 @@ for h in horizons:
     except Exception as e:
         print(f"Error loading model {h}: {e}")
 
+WEATHER_MODELS = {
+    h: joblib.load(f"models/weather_model_{h}.joblib")
+    for h in horizons
+    if h != "current"
+}
+
 # Exact study regions with coordinates
 LOCATION_COORDS = {
     "Latur_Marathwada_High": {"lat": 18.40, "lon": 76.57},
@@ -91,6 +97,18 @@ risk_mapping = {
     1: {"level": "Moderate Risk", "description": "Mild soil dryness or low rainfall observed."},
     2: {"level": "High Risk", "description": "Severe drought conditions and depleted root-zone soil."}
 }
+
+def _factor_influence(model, feature_names):
+    feature_importance = dict(zip(feature_names, model.feature_importances_))
+    factor_features = {
+        "rainfall": ("PRECTOTCORR", "rain_7d_sum", "rain_30d_sum"),
+        "temperature": ("T2M", "T2M_MAX", "T2M_MIN", "temp_7d_avg"),
+        "soil_moisture": ("GWETROOT", "soil_7d_avg"),
+    }
+    return {
+        factor: round(sum(feature_importance[name] for name in features) * 100, 1)
+        for factor, features in factor_features.items()
+    }
 
 @app.post("/predict")
 def predict_drought(request: PredictionRequest):
@@ -121,12 +139,17 @@ def predict_drought(request: PredictionRequest):
         
         daily = data.get("daily", {})
         df = pd.DataFrame({
+            "DATE": daily.get("time", []),
             "PRECTOTCORR": daily.get("precipitation_sum", []),
             "T2M": daily.get("temperature_2m_mean", []),
             "T2M_MAX": daily.get("temperature_2m_max", []),
             "T2M_MIN": daily.get("temperature_2m_min", []),
             "GWETROOT": daily.get("soil_moisture_0_to_7cm_mean", [])
         })
+        df["DATE"] = pd.to_datetime(df["DATE"], errors="coerce")
+        df = df.dropna(
+            subset=["DATE", "PRECTOTCORR", "T2M", "T2M_MAX", "T2M_MIN", "GWETROOT"]
+        )
     except Exception as e:
         raise HTTPException(status_code=500, detail=f"Failed to fetch weather data: {str(e)}")
     
@@ -150,12 +173,39 @@ def predict_drought(request: PredictionRequest):
     results = {}
     for h_key, model in MODELS.items():
         pred_label = int(model.predict(latest_features)[0])
-        results[h_key] = risk_mapping[pred_label]
+        class_probabilities = model.predict_proba(latest_features)[0]
+        probabilities = {
+            {0: "low", 1: "moderate", 2: "high"}[int(class_label)]: round(
+                float(probability) * 100, 1
+            )
+            for class_label, probability in zip(model.classes_, class_probabilities)
+        }
+
+        if h_key == "current":
+            future_factors = [
+                float(latest_row["PRECTOTCORR"].iloc[0]),
+                float(latest_row["T2M"].iloc[0]),
+                float(latest_row["GWETROOT"].iloc[0]),
+            ]
+        else:
+            future_factors = WEATHER_MODELS[h_key].predict(latest_features)[0]
+
+        results[h_key] = {
+            **risk_mapping[pred_label],
+            "probabilities": probabilities,
+            "model_factor_influence": _factor_influence(model, feature_cols),
+            "factors": {
+                "rainfall_mm": round(float(future_factors[0]), 2),
+                "temperature_c": round(float(future_factors[1]), 2),
+                "soil_moisture_percent": round(float(future_factors[2]) * 100, 1),
+            },
+        }
         
     return {
         "location": request.location_name,
         "latitude": lat,
         "longitude": lon,
+        "data_date": latest_row["DATE"].iloc[0].date().isoformat(),
         "current_parameters": {
             "precipitation": round(float(latest_row["PRECTOTCORR"].values[0]), 2),
             "temperature_mean": round(float(latest_row["T2M"].values[0]), 2),

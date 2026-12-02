@@ -10,12 +10,32 @@ const LOCATIONS = [
 ];
 
 const HORIZONS = [
-  { key: 'current', label: 'Current', short: 'Now' },
-  { key: '7_days', label: '7 days', short: '7D' },
-  { key: '15_days', label: '15 days', short: '15D' },
-  { key: '30_days', label: '30 days', short: '30D' },
-  { key: '60_days', label: '60 days', short: '60D' }
+  { key: 'current', label: 'Present', short: 'Present' },
+  { key: '7_days', label: '7 days', short: '7 days' },
+  { key: '15_days', label: '15 days', short: '15 days' },
+  { key: '30_days', label: '30 days', short: '30 days' },
+  { key: '60_days', label: '60 days', short: '60 days' }
 ];
+
+const HORIZON_DAYS = {
+  current: 0,
+  '7_days': 7,
+  '15_days': 15,
+  '30_days': 30,
+  '60_days': 60,
+};
+
+function getForecastDate(dataDate, horizonKey) {
+  if (!dataDate) return '';
+  const date = new Date(`${dataDate}T12:00:00`);
+  date.setDate(date.getDate() + (HORIZON_DAYS[horizonKey] ?? 0));
+  return date.toLocaleDateString(undefined, {
+    weekday: 'short',
+    year: 'numeric',
+    month: 'short',
+    day: 'numeric',
+  });
+}
 
 function Icon({ name, size = 20 }) {
   const icons = {
@@ -92,15 +112,17 @@ function App() {
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
-  const riskValue = (level) => level === 'High Risk' ? 2 : level === 'Moderate Risk' ? 1 : 0;
   const activePrediction = data?.predictions?.[activeHorizon];
-
-  const riskPoints = data
-    ? HORIZONS.map((horizon, index) => {
-        const y = 155 - (riskValue(data.predictions[horizon.key]?.level) * 55);
-        return `${40 + index * 130},${y}`;
-      }).join(' ')
-    : '';
+  const activeForecastDate = data ? getForecastDate(data.data_date, activeHorizon) : '';
+  const factorInfluence = activePrediction?.model_factor_influence;
+  const influenceFactors = factorInfluence
+    ? [
+        { key: 'rainfall', label: 'Rainfall signals', color: 'blue' },
+        { key: 'temperature', label: 'Temperature signals', color: 'orange' },
+        { key: 'soil_moisture', label: 'Soil moisture signals', color: 'cyan' },
+      ].sort((a, b) => factorInfluence[b.key] - factorInfluence[a.key])
+    : [];
+  const leadingInfluence = influenceFactors[0];
 
   return (
     <div className="app-shell">
@@ -244,110 +266,215 @@ function App() {
             <section className="results">
               <div className="result-header">
                 <div>
-                  <span className="section-kicker">Current assessment</span>
+                  <span className="section-kicker">Selected region</span>
                   <h2>{data.location.replace(/_/g, ' ')}</h2>
                 </div>
-                <div className="coordinates"><Icon name="pin" size={16} /> {data.latitude}°N, {data.longitude}°E</div>
+                <div className="result-actions">
+                  <div className="data-date" aria-label={`Weather observations through ${data.data_date}`}>
+                    <span />
+                    <span>
+                      Data through
+                      <strong>
+                        {new Date(`${data.data_date}T12:00:00`).toLocaleDateString(undefined, {
+                          year: 'numeric',
+                          month: 'short',
+                          day: 'numeric',
+                        })}
+                      </strong>
+                    </span>
+                  </div>
+                  <div className="coordinates"><Icon name="pin" size={16} /> {data.latitude}°N, {data.longitude}°E</div>
+                </div>
               </div>
 
-              <div className="metrics-grid">
-                <article className="metric-card">
-                  <span className="metric-icon blue"><Icon name="rain" size={20} /></span>
-                  <div><span>Daily precipitation</span><strong>{data.current_parameters.precipitation}<small> mm</small></strong></div>
-                </article>
-                <article className="metric-card">
-                  <span className="metric-icon cyan"><Icon name="drop" size={20} /></span>
-                  <div><span>Root-zone soil moisture</span><strong>{data.current_parameters.soil_moisture}<small> m³/m³</small></strong></div>
-                </article>
-                <article className="metric-card">
-                  <span className="metric-icon orange"><Icon name="temperature" size={20} /></span>
-                  <div><span>Mean temperature</span><strong>{data.current_parameters.temperature_mean}<small> °C</small></strong></div>
-                </article>
-                <article className="metric-card">
-                  <span className="metric-icon green"><Icon name="cloud" size={20} /></span>
-                  <div><span>7-day rainfall</span><strong>{data.current_parameters.rain_7d_sum}<small> mm</small></strong></div>
-                </article>
-              </div>
+              <section className="panel forecast-panel">
+                <div className="panel-heading">
+                  <div>
+                    <span className="section-kicker">Forecast horizon</span>
+                    <h3>{HORIZONS.find((horizon) => horizon.key === activeHorizon)?.label} outlook</h3>
+                  </div>
+                  <div className="forecast-heading-actions">
+                    {activePrediction && <RiskBadge level={activePrediction.level} />}
+                    <div className="forecast-date" aria-live="polite">
+                      <span>{activeHorizon === 'current' ? 'Data date' : 'Forecast date'}</span>
+                      <strong>{activeForecastDate}</strong>
+                    </div>
+                  </div>
+                </div>
+                <div className="horizon-tabs" role="tablist" aria-label="Prediction period">
+                  {HORIZONS.map((horizon) => (
+                    <button
+                      key={horizon.key}
+                      type="button"
+                      role="tab"
+                      aria-selected={activeHorizon === horizon.key}
+                      className={activeHorizon === horizon.key ? 'active' : ''}
+                      onClick={() => setActiveHorizon(horizon.key)}
+                    >
+                      {horizon.short}
+                    </button>
+                  ))}
+                </div>
 
-              <div className="insight-grid">
-                <article className="panel risk-panel">
+                {activePrediction && (
+                  <>
+                    <p className="forecast-note">
+                      {activeHorizon === 'current'
+                        ? 'Present values are based on the latest available weather observations.'
+                        : 'Future weather-factor values are estimates from models trained on historical observations.'}
+                    </p>
+
+                    <div className="forecast-results">
+                      <section className="forecast-risk">
+                        <div className="forecast-section-heading">
+                          <span className="section-kicker">Risk probability</span>
+                          <p>{activePrediction.description}</p>
+                        </div>
+                        <div className="probability-grid">
+                          {[
+                            { key: 'low', label: 'Low risk' },
+                            { key: 'moderate', label: 'Moderate risk' },
+                            { key: 'high', label: 'High risk' },
+                          ].map((risk) => {
+                            const probability = activePrediction.probabilities[risk.key];
+                            return (
+                              <article className={`probability-card ${risk.key}-risk`} key={risk.key}>
+                                <div className="probability-heading">
+                                  <span>{risk.label}</span>
+                                  <strong>{probability}%</strong>
+                                </div>
+                                <div
+                                  className="probability-track"
+                                  role="progressbar"
+                                  aria-label={`${risk.label} probability`}
+                                  aria-valuemin="0"
+                                  aria-valuemax="100"
+                                  aria-valuenow={probability}
+                                >
+                                  <span style={{ width: `${probability}%` }} />
+                                </div>
+                              </article>
+                            );
+                          })}
+                        </div>
+                      </section>
+
+                      <section className="forecast-factors">
+                        <div className="forecast-section-heading">
+                          <span className="section-kicker">Weather factors</span>
+                          <p>Daily rainfall, mean temperature, and soil moisture</p>
+                        </div>
+                        <div className="factor-grid">
+                          <article className="factor-card">
+                            <span className="metric-icon blue"><Icon name="rain" size={20} /></span>
+                            <div>
+                              <span>Daily rainfall</span>
+                              <strong>{activePrediction.factors.rainfall_mm}<small> mm</small></strong>
+                            </div>
+                          </article>
+                          <article className="factor-card">
+                            <span className="metric-icon orange"><Icon name="temperature" size={20} /></span>
+                            <div>
+                              <span>Mean temperature</span>
+                              <strong>{activePrediction.factors.temperature_c}<small> °C</small></strong>
+                            </div>
+                          </article>
+                          <article className="factor-card">
+                            <span className="metric-icon cyan"><Icon name="drop" size={20} /></span>
+                            <div>
+                              <span>Soil moisture</span>
+                              <strong>{activePrediction.factors.soil_moisture_percent}<small>%</small></strong>
+                            </div>
+                          </article>
+                        </div>
+                      </section>
+                    </div>
+                  </>
+                )}
+              </section>
+
+              {factorInfluence && (
+                <section className="panel explanation-panel" aria-labelledby="explanation-title">
                   <div className="panel-heading">
-                    <div><span className="section-kicker">Forecast horizon</span><h3>Risk outlook</h3></div>
-                    <RiskBadge level={activePrediction?.level} />
+                    <div>
+                      <span className="section-kicker">Model explanation</span>
+                      <h3 id="explanation-title">Why this prediction?</h3>
+                    </div>
                   </div>
-                  <div className="horizon-tabs">
-                    {HORIZONS.map(horizon => (
-                      <button key={horizon.key} className={activeHorizon === horizon.key ? 'active' : ''} onClick={() => setActiveHorizon(horizon.key)}>
-                        {horizon.short}
-                      </button>
-                    ))}
+                  <p className="explanation-intro">
+                    For this horizon, the model relies most on {leadingInfluence.label.toLowerCase()}.
+                  </p>
+                  <div className="influence-list">
+                    {influenceFactors.map((factor) => {
+                      const influence = factorInfluence[factor.key];
+                      return (
+                        <div className="influence-row" key={factor.key}>
+                          <span>{factor.label}</span>
+                          <div
+                            className={`influence-track ${factor.color}`}
+                            role="progressbar"
+                            aria-label={`${factor.label} model influence`}
+                            aria-valuemin="0"
+                            aria-valuemax="100"
+                            aria-valuenow={influence}
+                          >
+                            <span style={{ width: `${influence}%` }} />
+                          </div>
+                          <strong>{influence}%</strong>
+                        </div>
+                      );
+                    })}
                   </div>
-                  {activePrediction && (
-                    <div className={`active-risk-card ${activePrediction.level.toLowerCase().replace(' ', '-')}`}>
-                      <div>
-                        <span>{HORIZONS.find(h => h.key === activeHorizon)?.label} forecast</span>
-                        <h3>{activePrediction.level}</h3>
-                        <p>{activePrediction.description}</p>
+                  <p className="explanation-note">
+                    These percentages summarize the model’s overall learned feature importance for this forecast horizon.
+                    They are not causal proof or a measurement of how much each factor changed this individual prediction.
+                  </p>
+                </section>
+              )}
+
+              <section className="panel risk-comparison-panel">
+                <div className="panel-heading">
+                  <div>
+                    <span className="section-kicker">Horizon comparison</span>
+                    <h3>Risk probability by period</h3>
+                  </div>
+                  <p>Each bar shows the model probabilities for that forecast period.</p>
+                </div>
+                <div className="risk-chart-scroll">
+                  <div className="risk-chart" role="img" aria-label="Stacked drought risk probabilities across forecast periods">
+                    <div className="risk-chart-axis" aria-hidden="true">
+                      <span>100%</span>
+                      <span>50%</span>
+                      <span>0%</span>
+                    </div>
+                    <div className="risk-chart-plot">
+                      <div className="risk-chart-gridline top" />
+                      <div className="risk-chart-gridline middle" />
+                      <div className="risk-chart-gridline bottom" />
+                      <div className="risk-chart-columns">
+                        {HORIZONS.map((horizon) => {
+                          const probabilities = data.predictions[horizon.key].probabilities;
+                          return (
+                            <div className="risk-chart-column" key={horizon.key}>
+                              <div className="risk-stack">
+                                <span className="risk-segment low" style={{ height: `${probabilities.low}%` }} />
+                                <span className="risk-segment moderate" style={{ height: `${probabilities.moderate}%` }} />
+                                <span className="risk-segment high" style={{ height: `${probabilities.high}%` }} />
+                              </div>
+                              <span className="risk-chart-label">{horizon.short}</span>
+                            </div>
+                          );
+                        })}
                       </div>
-                      <div className="risk-glyph"><Icon name="drop" size={28} /></div>
-                    </div>
-                  )}
-                </article>
-
-                <article className="panel chart-panel">
-                  <div className="panel-heading">
-                    <div><span className="section-kicker">Risk progression</span><h3>Horizon comparison</h3></div>
-                  </div>
-                  <div className="risk-chart">
-                    <div className="chart-ylabels"><span>High</span><span>Moderate</span><span>Low</span></div>
-                    <svg viewBox="0 0 560 190" role="img" aria-label="Drought risk across forecast horizons">
-                      <line x1="40" y1="45" x2="520" y2="45" /><line x1="40" y1="100" x2="520" y2="100" /><line x1="40" y1="155" x2="520" y2="155" />
-                      <polyline className="risk-line" points={riskPoints} />
-                      {HORIZONS.map((horizon, index) => {
-                        const level = data.predictions[horizon.key]?.level;
-                        const y = 155 - (riskValue(level) * 55);
-                        const x = 40 + index * 130;
-                        return <g key={horizon.key}><circle className={`chart-dot ${level?.toLowerCase().replace(' ', '-')}`} cx={x} cy={y} r="7" /><text x={x} y="184" textAnchor="middle">{horizon.short}</text></g>;
-                      })}
-                    </svg>
-                  </div>
-                </article>
-              </div>
-
-              <div className="insight-grid lower-grid">
-                <article className="panel moisture-panel">
-                  <div className="panel-heading">
-                    <div><span className="section-kicker">Environmental indicator</span><h3>Soil moisture</h3></div>
-                  </div>
-                  <div className="gauge-row">
-                    <div className="moisture-gauge" style={{ '--moisture': `${Math.max(0, Math.min(100, data.current_parameters.soil_moisture * 100))}%` }}>
-                      <div><strong>{Math.round(data.current_parameters.soil_moisture * 100)}%</strong><span>moisture</span></div>
-                    </div>
-                    <div className="gauge-copy">
-                      <span>Root-zone condition</span>
-                      <strong>{data.current_parameters.soil_moisture < 0.35 ? 'Dry conditions' : data.current_parameters.soil_moisture < 0.45 ? 'Low to moderate' : 'Adequate'}</strong>
-                      <p>Current root-zone moisture is based on the latest available weather observation.</p>
                     </div>
                   </div>
-                </article>
-
-                <article className="panel rainfall-panel">
-                  <div className="panel-heading">
-                    <div><span className="section-kicker">Accumulation</span><h3>Rainfall summary</h3></div>
-                  </div>
-                  <div className="rain-bars">
-                    {[
-                      { label: '7-day', value: data.current_parameters.rain_7d_sum },
-                      { label: '30-day', value: data.current_parameters.rain_30d_sum }
-                    ].map(item => (
-                      <div className="rain-bar-row" key={item.label}>
-                        <div><span>{item.label}</span><strong>{item.value} mm</strong></div>
-                        <div className="bar-track"><span style={{ width: `${Math.min(100, item.value / 100 * 100)}%` }} /></div>
-                      </div>
-                    ))}
-                  </div>
-                </article>
-              </div>
+                </div>
+                <div className="risk-chart-legend">
+                  <span><i className="low" />Low risk</span>
+                  <span><i className="moderate" />Moderate risk</span>
+                  <span><i className="high" />High risk</span>
+                </div>
+              </section>
             </section>
           )}
         </main>

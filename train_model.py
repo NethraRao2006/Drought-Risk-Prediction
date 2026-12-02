@@ -1,10 +1,19 @@
+import argparse
 import os
 import joblib
 import numpy as np
 import pandas as pd
-from sklearn.ensemble import RandomForestClassifier
-from sklearn.metrics import accuracy_score, classification_report
+from sklearn.ensemble import RandomForestClassifier, RandomForestRegressor
+from sklearn.metrics import accuracy_score, classification_report, mean_absolute_error
 from sklearn.model_selection import train_test_split
+
+parser = argparse.ArgumentParser()
+parser.add_argument(
+    "--weather-only",
+    action="store_true",
+    help="Train future weather-factor models without replacing drought-risk models.",
+)
+args = parser.parse_args()
 
 # ==========================================
 # 1. LOAD DATA & SORT CHRONOLOGICALLY
@@ -84,7 +93,7 @@ target_names = ["Low Risk (0)", "Moderate Risk (1)", "High Risk (2)"]
 # ==========================================
 # 5. TRAIN & SAVE MODELS FOR EACH HORIZON
 # ==========================================
-for horizon_name, shift_days in horizons.items():
+for horizon_name, shift_days in ({} if args.weather_only else horizons).items():
     print("\n" + "=" * 60)
     print(f" TRAINING MODEL FOR HORIZON: {horizon_name.upper()} ")
     print("=" * 60)
@@ -124,5 +133,62 @@ for horizon_name, shift_days in horizons.items():
     print(f"Successfully saved model to '{model_filename}'")
 
 print("\n" + "=" * 60)
-print("ALL 5 MODELS TRAINED & SAVED SUCCESSFULLY IN 'models/' FOLDER!")
+if not args.weather_only:
+    print("DROUGHT RISK MODELS TRAINED.")
 print("=" * 60)
+
+# ==========================================
+# 6. TRAIN FUTURE WEATHER-FACTOR MODELS
+# ==========================================
+weather_targets = ["PRECTOTCORR", "T2M", "GWETROOT"]
+weather_horizons = {name: days for name, days in horizons.items() if days > 0}
+validation_cutoff = df["DATE"].max() - pd.Timedelta(days=365)
+
+for horizon_name, shift_days in weather_horizons.items():
+    print(f"\nTraining weather-factor model for {horizon_name}...")
+    future_values = df.groupby("Location")[weather_targets].shift(-shift_days)
+    valid_rows = future_values.notna().all(axis=1)
+    clean_df = df.loc[valid_rows]
+    target_values = future_values.loc[valid_rows]
+
+    validation_train = clean_df["DATE"] < validation_cutoff
+    validation_test = ~validation_train
+    validation_model = RandomForestRegressor(
+        n_estimators=30,
+        max_depth=12,
+        min_samples_leaf=20,
+        random_state=42,
+        n_jobs=-1,
+    )
+    validation_model.fit(
+        clean_df.loc[validation_train, feature_cols],
+        target_values.loc[validation_train],
+    )
+    validation_predictions = validation_model.predict(
+        clean_df.loc[validation_test, feature_cols]
+    )
+    errors = mean_absolute_error(
+        target_values.loc[validation_test],
+        validation_predictions,
+        multioutput="raw_values",
+    )
+    print(
+        "Temporal holdout MAE - "
+        f"rainfall: {errors[0]:.2f} mm, "
+        f"temperature: {errors[1]:.2f} degrees C, "
+        f"soil moisture: {errors[2]:.3f}"
+    )
+
+    weather_model = RandomForestRegressor(
+        n_estimators=50,
+        max_depth=12,
+        min_samples_leaf=20,
+        random_state=42,
+        n_jobs=-1,
+    )
+    weather_model.fit(clean_df[feature_cols], target_values)
+    model_filename = f"models/weather_model_{horizon_name.lower()}.joblib"
+    joblib.dump(weather_model, model_filename)
+    print(f"Saved future weather-factor model to '{model_filename}'")
+
+print("\nALL REQUESTED MODELS SAVED SUCCESSFULLY IN 'models/' FOLDER!")
