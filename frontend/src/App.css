@@ -123,6 +123,8 @@ button:focus-visible, select:focus-visible { outline: 3px solid rgba(67, 137, 10
 .data-date > span:last-child { display: flex; align-items: center; gap: 4px; }
 .data-date strong { color: var(--green-dark); font-size: 13px; }
 .coordinates { height: 38px; border: 1px solid var(--line); background: #fff; border-radius: 9px; padding: 0 12px; display: flex; align-items: center; gap: 6px; color: #66776c; font-size: 14px; box-shadow: 0 4px 12px rgba(27,56,43,.04); }
+.report-button { min-height: 38px; border: 1px solid #28634f; border-radius: 9px; padding: 0 13px; background: linear-gradient(135deg, #28634f, #1e4d3d); color: #fff; display: inline-flex; align-items: center; justify-content: center; gap: 7px; font-size: 13px; font-weight: 800; box-shadow: 0 5px 13px rgba(30,77,61,.15); }
+.report-button:hover { transform: translateY(-1px); box-shadow: 0 8px 18px rgba(30,77,61,.22); }
 .panel { background: rgba(255,255,255,.96); border: 1px solid rgba(211,224,214,.9); border-radius: 16px; padding: 24px; box-shadow: var(--shadow-soft); }
 .panel-heading { display: flex; justify-content: space-between; align-items: flex-start; }
 .panel-heading h3 { margin: 6px 0 0; font-family: 'Manrope', sans-serif; font-size: 22px; }
@@ -203,6 +205,56 @@ button:focus-visible, select:focus-visible { outline: 3px solid rgba(67, 137, 10
 .influence-track.cyan span { background: linear-gradient(90deg, #8bc7ba, #4e8a7c); }
 .explanation-note { margin: 20px 0 0; color: #78867d; font-size: 14px; line-height: 1.6; }
 
+.results .section-kicker {
+  display: inline-flex;
+  width: fit-content;
+  padding: 6px 10px;
+  border: 1px solid #d5e6d9;
+  border-radius: 999px;
+  background: #edf5ef;
+  color: #245c43;
+  font-size: 12px;
+  letter-spacing: 1.1px;
+}
+.dashboard-heading .section-kicker {
+  border-color: rgba(255, 255, 255, .18);
+  background: rgba(255, 255, 255, .1);
+  color: #d7ecdc;
+}
+.result-header h2 { color: #163f30; font-size: 36px; letter-spacing: -.8px; }
+.panel-heading h3 { color: #183c2f; font-size: 25px; letter-spacing: -.45px; }
+.forecast-section-heading p { color: #586b60; font-size: 15px; }
+.forecast-date {
+  border-color: #c1dac7;
+  background: linear-gradient(135deg, #eff7f0, #e5f1e7);
+}
+.forecast-date span { color: #526a5c; }
+.forecast-date strong { font-size: 15px; font-weight: 800; }
+.risk-badge {
+  min-height: 42px;
+  height: auto;
+  padding: 0 15px;
+  border: 1px solid currentColor;
+  font-size: 15px;
+  box-shadow: 0 4px 12px rgba(27, 56, 43, .08);
+}
+.probability-card { padding: 16px; }
+.probability-heading span { color: #394d41; font-size: 16px; font-weight: 800; }
+.probability-heading strong { font-size: 29px; font-weight: 800; }
+.probability-card.low-risk .probability-heading strong { color: #397449; }
+.probability-card.moderate-risk .probability-heading strong { color: #9c6a19; }
+.probability-card.high-risk .probability-heading strong { color: #a94238; }
+.probability-track { height: 10px; }
+.factor-card > div span { color: #52665a; font-size: 15px; font-weight: 700; }
+.factor-card strong { color: #1d5b41; font-size: 30px; font-weight: 800; line-height: 1.15; }
+.factor-card:nth-child(2) strong { color: #a35b22; }
+.factor-card:nth-child(3) strong { color: #287668; }
+.factor-card small { color: #5d6e63; font-size: 15px; font-weight: 700; }
+.forecast-note { color: #435c4b; font-weight: 600; }
+.explanation-intro { color: #294d3a; font-size: 17px; }
+.influence-row { color: #43584a; font-weight: 600; }
+.influence-row strong { color: #1f5a3d; font-size: 17px; font-weight: 800; }
+
 @media (max-width: 900px) {
   .nav-links { display: none; }
   .hero-content { grid-template-columns: 1fr; padding-top: 55px; }
@@ -235,6 +287,8 @@ button:focus-visible, select:focus-visible { outline: 3px solid rgba(67, 137, 10
   .dashboard { padding: 38px 18px 70px; }
   .dashboard-heading { align-items: flex-start; }
   .dashboard-heading h1 { font-size: 34px; }
+  .result-header h2 { font-size: 29px; }
+  .panel-heading h3 { font-size: 23px; }
   .back-button { display: none; }
   .analysis-controls { grid-template-columns: 1fr; }
   .analyze-button, .gps-button { width: 100%; }

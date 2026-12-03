@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { downloadPredictionReport } from './predictionReport';
 import './App.css';
 
 const LOCATIONS = [
@@ -49,6 +50,7 @@ function Icon({ name, size = 20 }) {
     temperature: <><path d="M9 14.5V5a3 3 0 0 1 6 0v9.5a5 5 0 1 1-6 0Z" /><path d="M12 7v8" /></>,
     rain: <><path d="M7 16a4 4 0 1 1 1-7.9A5 5 0 0 1 17.7 9 3.5 3.5 0 0 1 18 16" /><path d="m8 20-1 2M12 20l-1 2M16 20l-1 2" /></>,
     satellite: <><rect x="8" y="8" width="8" height="8" rx="1" /><path d="m8 8-4-4M16 8l4-4M8 16l-4 4M16 16l4 4" /><path d="M2 7V3h4M22 7V3h-4M2 17v4h4M22 17v4h-4" /></>,
+    download: <><path d="M12 3v12" /><path d="m7 10 5 5 5-5" /><path d="M5 20h14" /></>,
   };
   return (
     <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
@@ -284,6 +286,14 @@ function App() {
                     </span>
                   </div>
                   <div className="coordinates"><Icon name="pin" size={16} /> {data.latitude}°N, {data.longitude}°E</div>
+                  <button
+                    className="report-button"
+                    type="button"
+                    onClick={() => downloadPredictionReport(data, activeHorizon)}
+                  >
+                    <Icon name="download" size={16} />
+                    Download visual PDF
+                  </button>
                 </div>
               </div>
 

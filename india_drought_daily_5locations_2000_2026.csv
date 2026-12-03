@@ -9829,6 +9829,7 @@ YEAR,MO,DY,PRECTOTCORR,T2M,T2M_MAX,T2M_MIN,GWETROOT,Location,Drought_Risk_Catego
 2026,11,27,2.97,24.7,29.98,21.21,0.5,Anantapur_Rayalaseema_High,High
 2026,11,28,0.24,24.34,29.23,21.06,0.5,Anantapur_Rayalaseema_High,High
 2026,11,29,0.0,23.06,28.84,19.03,0.5,Anantapur_Rayalaseema_High,High
+2026,11,30,0.0,21.47,28.51,15.7,0.49,Anantapur_Rayalaseema_High,High
 2000,1,1,0.0,18.98,27.25,12.82,0.54,Bengaluru_KA_Moderate,Moderate
 2000,1,2,0.0,18.81,27.61,11.86,0.53,Bengaluru_KA_Moderate,Moderate
 2000,1,3,0.0,19.66,28.5,13.55,0.53,Bengaluru_KA_Moderate,Moderate
@@ -19659,6 +19660,7 @@ YEAR,MO,DY,PRECTOTCORR,T2M,T2M_MAX,T2M_MIN,GWETROOT,Location,Drought_Risk_Catego
 2026,11,27,5.65,22.49,27.42,19.17,0.65,Bengaluru_KA_Moderate,Moderate
 2026,11,28,7.19,22.48,26.45,20.19,0.65,Bengaluru_KA_Moderate,Moderate
 2026,11,29,0.73,20.67,26.13,15.64,0.65,Bengaluru_KA_Moderate,Moderate
+2026,11,30,0.0,18.59,25.34,12.66,0.64,Bengaluru_KA_Moderate,Moderate
 2000,1,1,0.0,24.88,29.39,20.76,0.64,Dakshina_Kannada_Low,Low_Coastal
 2000,1,2,0.0,24.72,29.69,20.63,0.64,Dakshina_Kannada_Low,Low_Coastal
 2000,1,3,0.0,24.78,29.97,19.8,0.63,Dakshina_Kannada_Low,Low_Coastal
@@ -29489,6 +29491,7 @@ YEAR,MO,DY,PRECTOTCORR,T2M,T2M_MAX,T2M_MIN,GWETROOT,Location,Drought_Risk_Catego
 2026,11,27,6.23,26.38,29.06,24.65,0.68,Dakshina_Kannada_Low,Low_Coastal
 2026,11,28,4.26,26.54,29.84,23.89,0.68,Dakshina_Kannada_Low,Low_Coastal
 2026,11,29,0.88,26.34,29.58,23.94,0.68,Dakshina_Kannada_Low,Low_Coastal
+2026,11,30,0.0,24.95,28.34,21.52,0.67,Dakshina_Kannada_Low,Low_Coastal
 2000,1,1,0.0,20.74,30.17,13.11,0.59,Latur_Marathwada_High,High
 2000,1,2,0.0,19.98,29.78,11.98,0.59,Latur_Marathwada_High,High
 2000,1,3,0.0,19.61,29.75,11.53,0.59,Latur_Marathwada_High,High
@@ -39319,6 +39322,7 @@ YEAR,MO,DY,PRECTOTCORR,T2M,T2M_MAX,T2M_MIN,GWETROOT,Location,Drought_Risk_Catego
 2026,11,27,0.12,24.67,31.58,18.91,0.55,Latur_Marathwada_High,High
 2026,11,28,0.0,23.51,30.27,18.26,0.54,Latur_Marathwada_High,High
 2026,11,29,0.0,21.7,28.93,16.19,0.54,Latur_Marathwada_High,High
+2026,11,30,0.0,20.4,28.45,14.51,0.54,Latur_Marathwada_High,High
 2000,1,1,0.0,16.43,26.27,7.98,0.41,Varanasi_UP_Moderate,Moderate
 2000,1,2,0.0,16.22,25.82,8.8,0.41,Varanasi_UP_Moderate,Moderate
 2000,1,3,0.0,16.03,24.93,8.27,0.41,Varanasi_UP_Moderate,Moderate
@@ -49149,3 +49153,4 @@ YEAR,MO,DY,PRECTOTCORR,T2M,T2M_MAX,T2M_MIN,GWETROOT,Location,Drought_Risk_Catego
 2026,11,27,0.0,17.6,24.33,11.27,0.6,Varanasi_UP_Moderate,Moderate
 2026,11,28,0.0,18.76,24.07,11.57,0.6,Varanasi_UP_Moderate,Moderate
 2026,11,29,0.0,19.4,25.03,14.22,0.6,Varanasi_UP_Moderate,Moderate
+2026,11,30,0.0,18.05,24.62,13.79,0.6,Varanasi_UP_Moderate,Moderate
