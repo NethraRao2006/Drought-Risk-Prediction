@@ -1,0 +1,64 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 160" fill="none">
+  <defs>
+    <linearGradient id="skyAg" x1="0" y1="0" x2="0" y2="110" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#c9ebea"/>
+      <stop offset="65%" stop-color="#edf6de"/>
+      <stop offset="100%" stop-color="#f9edd0"/>
+    </linearGradient>
+    <radialGradient id="sunAg" cx="0" cy="0" r="1" gradientUnits="userSpaceOnUse" gradientTransform="translate(184 36) scale(36)">
+      <stop offset="0%" stop-color="#fff4b8"/>
+      <stop offset="55%" stop-color="#f5c95d"/>
+      <stop offset="100%" stop-color="#f5c95d" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="hillBack" x1="0" y1="68" x2="240" y2="130" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#69a86b"/>
+      <stop offset="100%" stop-color="#458250"/>
+    </linearGradient>
+    <linearGradient id="hillMid" x1="0" y1="90" x2="240" y2="150" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#499357"/>
+      <stop offset="100%" stop-color="#28693a"/>
+    </linearGradient>
+    <linearGradient id="soilFg" x1="0" y1="120" x2="240" y2="160" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#5d422c"/>
+      <stop offset="100%" stop-color="#3c2a1b"/>
+    </linearGradient>
+  </defs>
+
+  <rect width="240" height="160" fill="url(#skyAg)"/>
+  <circle cx="184" cy="36" r="36" fill="url(#sunAg)"/>
+  <circle cx="184" cy="36" r="15" fill="#f7d56b"/>
+
+  <!-- Terraced green crop hills -->
+  <path d="M0 94 Q68 64 138 86 T240 78 V160 H0 Z" fill="url(#hillBack)"/>
+  <path d="M0 108 Q82 84 152 104 T240 98 V160 H0 Z" fill="url(#hillMid)"/>
+  <path d="M0 116 Q72 95 144 114 T240 110" stroke="#8ed17d" stroke-width="2" opacity="0.65"/>
+  <path d="M0 128 Q84 108 154 126 T240 122" stroke="#8ed17d" stroke-width="1.8" opacity="0.5"/>
+
+  <!-- Rich moist soil foreground -->
+  <path d="M0 132 Q115 118 240 134 V160 H0 Z" fill="url(#soilFg)"/>
+
+  <!-- Healthy crops / sprouts in foreground -->
+  <g stroke-linecap="round" stroke-linejoin="round">
+    <!-- Left crop -->
+    <path d="M54 138 V104" stroke="#88d375" stroke-width="3.2"/>
+    <path d="M54 122 C40 120 34 110 38 98 C50 100 54 110 54 122 Z" fill="#6cc061"/>
+    <path d="M54 114 C68 112 74 102 70 90 C58 92 54 102 54 114 Z" fill="#99dc7e"/>
+
+    <!-- Center hero crop -->
+    <path d="M120 138 V84" stroke="#9ce07f" stroke-width="4"/>
+    <path d="M120 116 C98 114 90 98 96 82 C112 85 120 98 120 116 Z" fill="#5eb657"/>
+    <path d="M120 104 C142 102 150 86 144 70 C128 73 120 86 120 104 Z" fill="#9ee180"/>
+    <path d="M120 88 C111 76 112 63 120 56 C128 63 129 76 120 88 Z" fill="#bfe99b"/>
+
+    <!-- Right crop -->
+    <path d="M186 138 V106" stroke="#88d375" stroke-width="3.2"/>
+    <path d="M186 124 C172 122 166 112 170 100 C182 102 186 112 186 124 Z" fill="#6cc061"/>
+    <path d="M186 116 C200 114 206 104 202 92 C190 94 186 104 186 116 Z" fill="#99dc7e"/>
+  </g>
+
+  <!-- Smart water droplets nourishing the crops -->
+  <path d="M84 54 C84 54 76 64 76 70 C76 74.5 79.6 78 84 78 C88.4 78 92 74.5 92 70 C92 64 84 54 84 54 Z" fill="#6fd0eb" stroke="#ffffff" stroke-width="1.5"/>
+  <path d="M156 62 C156 62 150 70 150 74.5 C150 77.8 152.7 80.5 156 80.5 C159.3 80.5 162 77.8 162 74.5 C162 70 156 62 156 62 Z" fill="#6fd0eb" stroke="#ffffff" stroke-width="1.4"/>
+  <path d="M84 82 Q100 94 114 96" stroke="#85dcf2" stroke-width="1.6" stroke-dasharray="3 3" stroke-linecap="round"/>
+  <path d="M156 85 Q142 94 128 96" stroke="#85dcf2" stroke-width="1.6" stroke-dasharray="3 3" stroke-linecap="round"/>
+</svg>

@@ -1,0 +1,65 @@
+{
+  "dataset": "india_drought_daily_4states_districts_2000_2026.csv",
+  "training_window": {
+    "start": "2010-03-02",
+    "end": "2026-10-08",
+    "configured_start": "2010-01-01",
+    "configured_end": "2026-12-31"
+  },
+  "training_rows": 1006790,
+  "districts": 166,
+  "states": [
+    "Andhra Pradesh",
+    "Karnataka",
+    "Maharashtra",
+    "Uttar Pradesh"
+  ],
+  "weather_parameters": [
+    "PRECTOTCORR",
+    "T2M",
+    "T2M_MAX",
+    "T2M_MIN",
+    "GWETROOT"
+  ],
+  "models": [
+    "weather_regressor_h7.joblib",
+    "weather_regressor_h15.joblib",
+    "weather_regressor_h30.joblib",
+    "weather_regressor_h60.joblib",
+    "drought_classifier.joblib",
+    "drought_thresholds.joblib"
+  ],
+  "random_forest_baseline": "drought_classifier_rf_baseline.joblib",
+  "drought_prediction_method": "horizon_specific_tree_ensemble_selected_on_chronological_macro_f1",
+  "drought_training_window": {
+    "start": "2010-03-02",
+    "end": "2026-12-11",
+    "configured_start": "2010-01-01",
+    "configured_end": "2026-12-31"
+  },
+  "drought_training_rows": 1015509,
+  "drought_districts": 166,
+  "drought_states": [
+    "Andhra Pradesh",
+    "Karnataka",
+    "Maharashtra",
+    "Uttar Pradesh"
+  ],
+  "drought_models": [
+    "drought_forecast_env_h0.joblib",
+    "drought_forecast_env_h7.joblib",
+    "drought_forecast_env_h15.joblib",
+    "drought_forecast_env_h30.joblib",
+    "drought_forecast_env_h60.joblib"
+  ],
+  "original_random_forest_benchmark": "drought_classifier_rf_baseline.joblib",
+  "previous_drought_models": [
+    "drought_forecast_h0.joblib",
+    "drought_forecast_h7.joblib",
+    "drought_forecast_h15.joblib",
+    "drought_forecast_h30.joblib",
+    "drought_forecast_h60.joblib"
+  ],
+  "drought_dataset": "india_drought_daily_4states_districts_2000_2026_enriched.csv",
+  "drought_feature_columns": "drought_forecast_env_feature_columns.joblib"
+}
